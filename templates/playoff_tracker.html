@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Playoff Tracker{% endblock %}
+
+{% block extra_head %}
+<style>
+    .pt-table td, .pt-table th { vertical-align: middle; }
+    .pt-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pt-team-name { font-size: 0.8rem; color: var(--bs-secondary-color); overflow-wrap: anywhere; }
+    .pt-in td { background-color: rgba(25, 135, 84, 0.08); }
+    .pt-in td:first-child { box-shadow: inset 3px 0 0 #198754; }
+    .pt-pos { color: #146c43; }
+    .pt-neg { color: #b02a37; }
+    .pt-badge { font-size: 0.7rem; vertical-align: 0.1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h1 class="mb-2">Playoff Tracker</h1>
+    {% if tracker %}
+    <p class="text-muted">
+        Through Week {{ tracker.through_week }} of {{ tracker.last_regular_week }}.
+        The three division leaders (<strong>*</strong>) make the playoffs, plus the next three teams by total points scored.
+        Shaded rows are currently in.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table pt-table">
+            <thead>
+                <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Team</th>
+                    <th scope="col">Record</th>
+                    <th scope="col" class="pt-num">Points Scored</th>
+                    <th scope="col" class="pt-num">Points Behind<br>Last Wild Card</th>
+                    <th scope="col" class="pt-num">Last {{ tracker.recent_weeks }} Week<br>Average</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in tracker.rows %}
+                <tr class="{{ 'pt-in' if row.in_playoffs else '' }}">
+                    <td>{{ row.rank }}</td>
+                    <td>
+                        <strong>{{ row.manager }}{% if row.division_leader %}*{% endif %}</strong>
+                        {% if row.division_leader %}<span class="badge text-bg-success pt-badge">Division leader</span>
+                        {% elif row.wild_card %}<span class="badge text-bg-secondary pt-badge">Wild card</span>{% endif %}
+                        <div class="pt-team-name">{{ row.team_name }} &middot; {{ row.division }}</div>
+                    </td>
+                    <td>{{ row.record }}</td>
+                    <td class="pt-num">{{ '{:,.0f}'.format(row.points) }}</td>
+                    <td class="pt-num {{ 'pt-pos' if row.behind_last_wild_card > 0 else ('pt-neg' if row.behind_last_wild_card < 0 else '') }}">
+                        {{ '{:,.0f}'.format(row.behind_last_wild_card) }}
+                    </td>
+                    <td class="pt-num">{{ '{:,.0f}'.format(row.recent_average) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted small">* Division leader, using Yahoo's standings and tiebreakers. Points count completed weeks only.</p>
+    {% else %}
+    <p>Couldn't reach Yahoo right now. Try again in a minute.</p>
+    {% endif %}
+
+    <p class="text-muted mt-4"><a href="{{ url_for('season_2026') }}">Back to the 2026 season</a></p>
+</div>
+{% endblock %}

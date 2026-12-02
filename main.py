@@ -12,6 +12,8 @@ from declarations import (
     RAVINE_RUMBLE,
     GAME_CODE,
     GAME_ID,
+    LEAGUE_2026_ID,
+    GAME_ID_2026,
     Event,
     EVENT_LABELS,
     EVENT_DURATION_MINUTES,
@@ -39,6 +41,7 @@ from prediction import predict_winner
 import trivia
 import pickem
 import groupme
+import playoffs
 
 
 app = Flask(__name__)
@@ -217,6 +220,28 @@ def season_2026():
 @app.route('/2026/power-rankings')
 def power_rankings():
     return render_template('power_rankings.html', rankings=POWER_RANKINGS)
+
+
+@app.route('/2026/playoff-tracker')
+def playoff_tracker():
+    try:
+        query = YahooFantasySportsQuery(
+            league_id=LEAGUE_2026_ID,
+            game_code=GAME_CODE,
+            game_id=GAME_ID_2026,
+            yahoo_consumer_key=CLIENT_ID,
+            yahoo_consumer_secret=CLIENT_SECRET,
+            env_file_location=Path(PATH)
+        )
+        query.save_access_token_data_to_env_file(
+            env_file_location=Path(PATH),
+            save_json_to_var_only=True
+        )
+        tracker = playoffs.playoff_tracker(query)
+    except Exception:
+        app.logger.exception('Failed to build playoff tracker from Yahoo')
+        return render_template('playoff_tracker.html', tracker=None), 502
+    return render_template('playoff_tracker.html', tracker=tracker)
 
 
 @app.route('/2026/draft-results')

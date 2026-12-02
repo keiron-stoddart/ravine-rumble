@@ -29,6 +29,14 @@
         {% endfor %}
     </div>
 
+    <div class="card text-center mt-4">
+        <div class="card-body">
+            <h3 class="card-title mb-2">Playoff Tracker</h3>
+            <p class="card-text mb-3">Division leaders plus the next three in on total points, live from Yahoo.</p>
+            <a class="btn btn-danger" href="{{ url_for('playoff_tracker') }}">🏆 See who's in</a>
+        </div>
+    </div>
+
     {% if power_rankings_url %}
     <div class="card text-center mt-4">
         <div class="card-body">

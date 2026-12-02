@@ -20,6 +20,11 @@ class Team(Enum):
 RAVINE_RUMBLE = "546047"
 GAME_CODE = "nfl"
 
+# 2026 league. Yahoo gives each season's league a new id; the values above are
+# the 2024 league, which the losers page and Pick 'Em still use.
+LEAGUE_2026_ID = "234979"
+GAME_ID_2026 = 470
+
 # NFL - 2023, lifted this from example documentation, not positive what this is used for
 GAME_ID = 449
 
