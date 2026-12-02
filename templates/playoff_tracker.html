@@ -11,7 +11,6 @@
     .pt-in td:first-child { box-shadow: inset 3px 0 0 #198754; }
     .pt-pos { color: #146c43; }
     .pt-neg { color: #b02a37; }
-    .pt-badge { font-size: 0.7rem; vertical-align: 0.1rem; }
 </style>
 {% endblock %}
 
@@ -21,10 +20,40 @@
     {% if tracker %}
     <p class="text-muted">
         Through Week {{ tracker.through_week }} of {{ tracker.last_regular_week }}.
-        The three division leaders (<strong>*</strong>) make the playoffs, plus the next three teams by total points scored.
-        Shaded rows are currently in.
+        The three division leaders make the playoffs, plus the next three teams by total points scored.
     </p>
 
+    <h2 class="h4 mt-4 mb-3">Division Leaders</h2>
+    <div class="table-responsive">
+        <table class="table pt-table">
+            <thead>
+                <tr>
+                    <th scope="col">Division</th>
+                    <th scope="col">Team</th>
+                    <th scope="col">Record</th>
+                    <th scope="col" class="pt-num">Points Scored</th>
+                    <th scope="col" class="pt-num">Last {{ tracker.recent_weeks }} Week<br>Average</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in tracker.division_leaders %}
+                <tr class="pt-in">
+                    <td>{{ row.division }}</td>
+                    <td>
+                        <strong>{{ row.manager }}</strong>
+                        <div class="pt-team-name">{{ row.team_name }}</div>
+                    </td>
+                    <td>{{ row.record }}</td>
+                    <td class="pt-num">{{ '{:,.0f}'.format(row.points) }}</td>
+                    <td class="pt-num">{{ '{:,.0f}'.format(row.recent_average) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted small">Leaders use Yahoo's standings and tiebreakers.</p>
+
+    <h2 class="h4 mt-4 mb-3">Wild Card Race</h2>
     <div class="table-responsive">
         <table class="table pt-table">
             <thead>
@@ -38,13 +67,11 @@
                 </tr>
             </thead>
             <tbody>
-                {% for row in tracker.rows %}
-                <tr class="{{ 'pt-in' if row.in_playoffs else '' }}">
+                {% for row in tracker.wild_card_race %}
+                <tr class="{{ 'pt-in' if row.wild_card else '' }}">
                     <td>{{ row.rank }}</td>
                     <td>
-                        <strong>{{ row.manager }}{% if row.division_leader %}*{% endif %}</strong>
-                        {% if row.division_leader %}<span class="badge text-bg-success pt-badge">Division leader</span>
-                        {% elif row.wild_card %}<span class="badge text-bg-secondary pt-badge">Wild card</span>{% endif %}
+                        <strong>{{ row.manager }}</strong>
                         <div class="pt-team-name">{{ row.team_name }} &middot; {{ row.division }}</div>
                     </td>
                     <td>{{ row.record }}</td>
@@ -58,7 +85,7 @@
             </tbody>
         </table>
     </div>
-    <p class="text-muted small">* Division leader, using Yahoo's standings and tiebreakers. Points count completed weeks only.</p>
+    <p class="text-muted small">Shaded rows hold a wild card. Points count completed weeks only.</p>
     {% else %}
     <p>Couldn't reach Yahoo right now. Try again in a minute.</p>
     {% endif %}

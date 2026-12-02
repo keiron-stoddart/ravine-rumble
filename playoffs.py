@@ -93,18 +93,17 @@ def playoff_tracker(query):
     for row in rows:
         row['division_leader'] = row['team_id'] in leaders.values()
 
-    rows.sort(key=lambda r: r['points'], reverse=True)
-    wild_cards = [r for r in rows if not r['division_leader']][:WILD_CARDS]
-    cut_line = wild_cards[-1]['points'] if wild_cards else 0.0
-    wild_card_ids = {r['team_id'] for r in wild_cards}
-    for rank, row in enumerate(rows, start=1):
+    division_leaders = sorted((r for r in rows if r['division_leader']), key=lambda r: r['yahoo_rank'])
+    wild_card_race = sorted((r for r in rows if not r['division_leader']), key=lambda r: r['points'], reverse=True)
+    cut_line = wild_card_race[WILD_CARDS - 1]['points'] if len(wild_card_race) >= WILD_CARDS else 0.0
+    for rank, row in enumerate(wild_card_race, start=1):
         row['rank'] = rank
-        row['wild_card'] = row['team_id'] in wild_card_ids
-        row['in_playoffs'] = row['division_leader'] or row['wild_card']
+        row['wild_card'] = rank <= WILD_CARDS
         row['behind_last_wild_card'] = row['points'] - cut_line
 
     return {
-        'rows': rows,
+        'division_leaders': division_leaders,
+        'wild_card_race': wild_card_race,
         'through_week': len(weeks),
         'last_regular_week': last_regular_week,
         'recent_weeks': min(RECENT_WEEKS, len(weeks)),
